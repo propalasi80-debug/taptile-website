@@ -21,7 +21,25 @@ var BRAND = {
 function page(name, extra = "") {
   return name === "home" ? BRAND.store : `${BRAND.store}#go-${name}${extra}`;
 }
-var img = (file) => `${BRAND.assets}/${file}`;
+var IMG_VERSION = "1";
+var IMAGES = {
+  logo: "logo.png",
+  heroDialect: "hero-dialect.jpg",
+  // tilted white Dialect over the PCB, waitlist + default
+  heroBlack: "hero-black.jpg",
+  // top-down black build, order confirmed (black case)
+  heroWhite: "hero-white.jpg",
+  // top-down white build, order confirmed (white case)
+  heroFront: "hero-front.jpg",
+  // front view, spare
+  heroBox: "hero-box.jpg",
+  // open box + welcome card, shipped
+  heroUnbox: "hero-unbox.jpg",
+  // exploded packaging, getting started
+  heroLaunch: "hero-launch.jpg"
+  // the store's share image, orders open
+};
+var img = (file) => `${BRAND.assets}/${file}?v=${IMG_VERSION}`;
 var C = {
   ground: "#EDEDEF",
   // outside the email
@@ -232,7 +250,7 @@ ${table(
       // header: the site's cloudy grey gradient, logo + wordmark, kicker on the right
       `<tr><td class="tt-pad" bgcolor="${C.head}" style="background-color:${C.head};background-image:linear-gradient(180deg,${C.head} 0%,${C.headEnd} 100%);padding:26px ${P}px 22px ${P}px;">${table(
         `<tr><td valign="middle">${table(
-          `<tr><td valign="middle" style="padding-right:10px;"><a href="${BRAND.store}" target="_blank"><img src="${img("logo.png")}" alt="" width="30" height="30" border="0" style="display:block;width:30px;height:30px;"></a></td>` + td(`font-family:${SANS};font-size:22px;line-height:26px;font-weight:800;letter-spacing:-1.1px;color:${C.ink};`, `<a href="${BRAND.store}" target="_blank" style="color:${C.ink};text-decoration:none;">Taptile</a>`, 'valign="middle"') + `</tr>`
+          `<tr><td valign="middle" style="padding-right:10px;"><a href="${BRAND.store}" target="_blank"><img src="${img(IMAGES.logo)}" alt="" width="30" height="30" border="0" style="display:block;width:30px;height:30px;"></a></td>` + td(`font-family:${SANS};font-size:22px;line-height:26px;font-weight:800;letter-spacing:-1.1px;color:${C.ink};`, `<a href="${BRAND.store}" target="_blank" style="color:${C.ink};text-decoration:none;">Taptile</a>`, 'valign="middle"') + `</tr>`
         )}</td>` + td(`font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:${C.sub};`, esc(m.label), 'valign="middle" align="right"') + `</tr>`,
         'width="100%"'
       )}</td></tr>` + (m.hero ? `<tr><td bgcolor="${C.headEnd}" style="background-color:${C.headEnd};line-height:0;font-size:0;"><img src="${esc(m.hero.src)}" alt="${esc(m.hero.alt)}" width="${W}" height="${heroH}" border="0" style="display:block;width:100%;max-width:${W}px;height:auto;"></td></tr>` : "") + // body
@@ -293,7 +311,7 @@ function waitlistWelcome(interest, leaveUrl) {
     label: "Waitlist",
     heading: "You're in.",
     accent: "First to know.",
-    hero: { src: img("hero-dialect.jpg"), alt: "Taptile Dialect", height: 360 },
+    hero: { src: img(IMAGES.heroDialect), alt: "Taptile Dialect", height: 360 },
     blocks: [
       { kind: "lead", html: `Thanks for joining. When the ${esc(board)} opens for orders, you hear about it <strong style="color:${C.ink};font-weight:600;">before anyone else</strong>, so you get first pick of the batch.` },
       { kind: "p", html: "Dialect is nine keys and two dials that sit beside your mouse and take over the clicks you make a hundred times a day. Less hunting through menus. More time on the actual work." },
