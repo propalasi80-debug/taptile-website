@@ -39,6 +39,19 @@ Email images live in `public/email/` and are served from
 SPA rewrite. **Any redirect of trytaptile.com to the store must also leave
 `/email/` (and `/leave`) alone**, or every email image breaks.
 
+## Swapping a render
+
+Renders will change. Every email image is listed once in `IMAGES` in
+`layout.ts`. To swap one: replace the file in `public/email/` under the same
+name (1200px wide, same aspect ratio), bump `IMG_VERSION`, merge, and redeploy
+the functions. Images load from the site, so emails already in inboxes show the
+new render too.
+
+## Signature
+
+`signature.html` is the matching Gmail signature for support@trytaptile.com
+(Gmail → Settings → General → Signature).
+
 ## Setup (once)
 
 1. **Resend** account held by an adult (Resend's terms: account holders must be
