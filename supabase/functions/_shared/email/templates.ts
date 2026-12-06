@@ -10,11 +10,15 @@
  *   Broadcasts and orders (rendered from here, stored as Resend templates):
  *     launch, build update, order confirmed, order shipped.
  *
- * Voice: two people writing to someone they're glad to hear from. Warm,
- * plain, short. Say what happened, what to do, and what happens if you do
- * nothing. Never promise a date or a price we haven't set.
+ * Voice (Dec 2026, matches the store): confident and a little salesy, never
+ * vague. Short sentences, real numbers, show off the build quality. Say what
+ * happened, what to do next, and what happens if you do nothing.
+ * Hard rules: never 'backlit'/'backlight'/'per-key RGB' (the 13 LEDs are
+ * underglow only); 'MX-compatible', never the other brand; 'Designed and
+ * assembled in New Zealand'. No price or date that Jenil has not confirmed:
+ * anything unconfirmed is a variable filled at send time.
  */
-import { BRAND, esc, render, type Email, type Message } from './layout.ts';
+import { BRAND, C, a, esc, img, page, render, strong, type Email, type Message } from './layout.ts';
 
 /* ------------------------------------------------------------- account -- */
 export interface AuthUser {
@@ -60,7 +64,6 @@ function providerName(p?: string): string {
   return (p && names[p]) || (p ? p[0].toUpperCase() + p.slice(1) : 'A sign-in method');
 }
 
-const strong = (s: string) => `<strong style="color:#ffffff;font-weight:600;">${esc(s)}</strong>`;
 
 /**
  * One Supabase hook call can mean more than one email: a secure email change
@@ -194,7 +197,7 @@ export function authEmails(user: AuthUser, d: AuthEmailData, supabaseUrl: string
         blocks: [
           { kind: 'p', html: "Pop this in to confirm it's you. It only lasts a few minutes." },
           { kind: 'code', code: d.token },
-          { kind: 'note', html: `Didn't ask for a code? Someone might have your password &mdash; <a href="${forgot}" style="color:#b4b4ba;text-decoration:underline;">reset it here</a> and reply to let us know.` },
+          { kind: 'note', html: `Didn't ask for a code? Someone might have your password &mdash; ${a(forgot, 'reset it here')} and reply to let us know.` },
         ],
         footer: { kind: 'security' },
       }, d.token_hash || d.token);
@@ -266,47 +269,81 @@ function notice(subject: string, heading: string, html: string, forgot: string):
   };
 }
 
+/* ------------------------------------------------------------ store facts -- */
+/*
+ * Confirmed by Jenil (project memory, Dec 2026). Change them here and every
+ * email follows. Anything not confirmed is NOT here: it is a send-time value.
+ */
+export const STORE = {
+  price: 'NZ$99.99',
+  shipping: 'NZ$9.90',
+  shippingLine: 'Flat NZ$9.90 anywhere in New Zealand, rural included',
+  dispatch: '1–3 working days',
+  carrier: 'NZ Post tracked courier',
+  changeOfMind: '7 days',
+  warranty: '12 months',
+  app: 'https://app.trytaptile.com',
+  packs: 148,
+};
+
+const SPEC: [string, string][] = [
+  ['Nine keys', 'Gateron switches in hot-swap, MX-compatible sockets. Brown, red or blue.'],
+  ['Two dials', 'Knurled aluminium. Spin for volume, zoom or a timeline. Click to do more.'],
+  [`${STORE.packs} preset packs`, 'Pick your app and the keys become its shortcuts.'],
+  ['13 underglow LEDs', 'Light your desk through the lattice. Never through the keys.'],
+];
+
+/** Which hero render to show for a build: the store's build key starts with the case colour. */
+export function heroFor(buildKey?: string): { src: string; alt: string; height: number } {
+  const c = (buildKey ?? '').charAt(0);
+  if (c === 'w') return { src: img('hero-white.jpg'), alt: 'Taptile Dialect, white', height: 360 };
+  if (c === 'b') return { src: img('hero-black.jpg'), alt: 'Taptile Dialect, black', height: 360 };
+  return { src: img('hero-dialect.jpg'), alt: 'Taptile Dialect', height: 360 };
+}
+
 /* ------------------------------------------------------------- waitlist -- */
 export function waitlistWelcome(interest: string, leaveUrl: string): Email {
   const board = interest && interest !== 'Not sure yet' ? interest : 'Taptile Dialect';
   return render({
-    subject: "You're on the list — thanks for joining Taptile",
-    preheader: "It means a lot. Here's what happens next.",
+    subject: "You're on the list. Dialect is coming.",
+    preheader: 'First access when orders open. Here is what you are waiting for.',
     label: 'Waitlist',
-    heading: 'Thanks for being early.',
+    heading: "You're in.",
+    accent: 'First to know.',
+    hero: { src: img('hero-dialect.jpg'), alt: 'Taptile Dialect', height: 360 },
     blocks: [
-      { kind: 'p', html: "Hey &mdash; thanks for joining. Taptile is just the two of us building a macropad in New Zealand, so every name on this list means a lot." },
-      { kind: 'p', html: `When the first batch of the ${esc(board)} is ready, you'll hear about it <strong style="color:#ffffff;font-weight:600;">before anyone else</strong>.` },
-      { kind: 'facts', rows: [['Board', board], ['Your spot', 'First access to batch one'], ['Emails', 'Only when there’s real news'], ['Cost to wait', 'Nothing']] },
-      { kind: 'p', html: "Until then we're sharing the build as it happens &mdash; the wins and the things that didn't work." },
-      { kind: 'button', label: "See how it's going", url: `${BRAND.site}/updates` },
-      { kind: 'note', html: 'Got a question, or an idea for what Taptile should do? Hit reply &mdash; it comes straight to us.' },
+      { kind: 'lead', html: `Thanks for joining. When the ${esc(board)} opens for orders, you hear about it <strong style="color:${C.ink};font-weight:600;">before anyone else</strong>, so you get first pick of the batch.` },
+      { kind: 'p', html: 'Dialect is nine keys and two dials that sit beside your mouse and take over the clicks you make a hundred times a day. Less hunting through menus. More time on the actual work.' },
+      { kind: 'features', items: SPEC },
+      { kind: 'facts', rows: [['Price', STORE.price], ['Shipping', `Flat ${STORE.shipping}, NZ-wide`], ['Your spot', 'First access to batch one'], ['Emails', 'Only when there is real news']] },
+      { kind: 'button', label: 'Explore Dialect', url: page('home') },
+      { kind: 'note', html: 'Got a question, or an app you want a preset pack for? Hit reply. It comes straight to us.' },
       { kind: 'signoff' },
     ],
     footer: { kind: 'list', leaveUrl },
   });
 }
 
-/* ---------------------------------------- broadcasts and orders (Resend) -- */
+/* ---------------------------------------------------- broadcasts (Resend) -- */
 /*
- * These are stored as Resend templates (launch-announcement, build-update,
- * order-confirmation, order-shipped), so their
- * variables use Resend's triple-brace syntax and are filled in at send time.
- * RESEND_UNSUBSCRIBE_URL is Resend's own one-click unsubscribe for broadcasts.
+ * Launch and build updates go out as Resend Broadcasts. Their variables use
+ * Resend's triple-brace syntax and are filled in at send time.
+ * RESEND_UNSUBSCRIBE_URL is Resend's own one-click unsubscribe.
  */
 export function launchTemplate(): Email {
   return render({
-    subject: "It's ready — the Taptile Dialect is open for orders",
-    preheader: 'You waited, so you get first go.',
+    subject: 'Dialect is open. You are first in line.',
+    preheader: 'You joined the waitlist, so you get first go before we post it anywhere.',
     label: 'Orders open',
-    heading: "It's finally ready.",
+    heading: 'One hand.',
+    accent: 'Your whole workflow.',
+    hero: { src: img('hero-launch.jpg'), alt: 'Taptile Dialect: nine keys and two dials', height: 315 },
     blocks: [
-      { kind: 'image', src: `${BRAND.site}/og.jpg`, alt: 'The Taptile Dialect', width: 492, height: 258 },
-      { kind: 'p', html: "When you joined the waitlist we said you'd hear first. This is that email: the first batch of the Taptile Dialect is open, and you get first go before we post it anywhere else." },
-      { kind: 'facts', rows: [['Batch', '{{{BATCH_SIZE}}}'], ['Price', '{{{PRICE}}}'], ['Ships', '{{{SHIP_WINDOW}}}']] },
-      { kind: 'button', label: 'Get yours', url: '{{{ORDER_URL}}}' },
-      { kind: 'note', html: 'Waitlist early access ends {{{EARLY_ENDS}}}. Questions before you order? Reply and ask &mdash; we answer every one.' },
-      { kind: 'p', html: 'Thanks for waiting with us.' },
+      { kind: 'lead', html: "When you joined the waitlist we promised you'd hear first. This is that email. The first batch of the Taptile Dialect is open, and you get first go before we post it anywhere else." },
+      { kind: 'features', items: SPEC },
+      { kind: 'facts', rows: [['Dialect', STORE.price], ['Shipping', `Flat ${STORE.shipping}, rural included`], ['Dispatch', '{{{DISPATCH}}}'], ['This batch', '{{{BATCH_SIZE}}}']] },
+      { kind: 'button', label: 'Get your Dialect', url: '{{{ORDER_URL}}}', alt: { label: 'See it in 3D', url: page('home') } },
+      { kind: 'note', html: `Plug-and-play on Mac, Windows and Linux, no drivers. ${STORE.warranty} warranty and ${STORE.changeOfMind} to change your mind. Questions before you order? Reply and ask, we answer every one.` },
       { kind: 'signoff' },
     ],
     footer: { kind: 'list', leaveUrl: '{{{RESEND_UNSUBSCRIBE_URL}}}' },
@@ -320,44 +357,198 @@ export function updateTemplate(): Email {
     label: 'From the build',
     heading: '{{{TITLE}}}',
     blocks: [
-      { kind: 'p', html: '{{{SUMMARY}}}' },
+      { kind: 'lead', html: '{{{SUMMARY}}}' },
       { kind: 'button', label: 'Read the full update', url: '{{{URL}}}' },
-      { kind: 'note', html: 'Thoughts? Hit reply &mdash; we read everything.' },
+      { kind: 'note', html: 'Thoughts? Hit reply. We read everything.' },
       { kind: 'signoff' },
     ],
     footer: { kind: 'list', leaveUrl: '{{{RESEND_UNSUBSCRIBE_URL}}}' },
   });
 }
 
-export function orderConfirmedTemplate(): Email {
+/* ------------------------------------------------------------------ orders -- */
+export interface Order {
+  number: string;          // what the customer quotes back to us
+  email: string;
+  name?: string;
+  build: string;           // human-readable build, e.g. "Black case · black keys · brown switches"
+  buildKey?: string;       // the store's key, first letter = case colour
+  quantity: number;
+  subtotal: string;        // "NZ$99.99"
+  shipping: string;        // "NZ$9.90"
+  total: string;
+  shipTo: string;          // one line
+  preorder?: { window: string }; // set when it was sold as a pre-order
+}
+
+const hi = (name?: string) => (name ? `Hi ${esc(name.split(/\s+/)[0])}, ` : '');
+
+export function orderConfirmed(o: Order): Email {
+  const pre = o.preorder;
   return render({
-    subject: 'Thanks for your order ({{{ORDER_NUMBER}}})',
-    preheader: "It's yours. We'll email again the moment it ships.",
+    subject: `Order confirmed: your Dialect is locked in (${o.number})`,
+    preheader: pre
+      ? `Pre-order ${o.number}. Estimated dispatch: ${pre.window}. Cancel any time before dispatch for a full refund.`
+      : `Built, tested key by key, and dispatched within ${STORE.dispatch}.`,
     label: 'Order confirmed',
-    heading: 'Thank you — it’s yours.',
+    heading: 'Thank you.',
+    accent: "It's yours.",
+    hero: heroFor(o.buildKey),
     blocks: [
-      { kind: 'p', html: "Your order's in. We're a tiny team, so every order means a lot &mdash; thank you for backing us. We'll email again the moment it ships, with tracking." },
-      { kind: 'facts', rows: [['Order', '{{{ORDER_NUMBER}}}'], ['Board', '{{{ITEM}}}'], ['Quantity', '{{{QUANTITY}}}'], ['Total', '{{{TOTAL}}}'], ['Ships to', '{{{SHIP_TO}}}']] },
-      { kind: 'button', label: 'View my order', url: '{{{ORDER_URL}}}' },
+      { kind: 'lead', html: `${hi(o.name)}your payment went through and your Dialect is reserved with your name on it. Nine keys, two knurled aluminium dials and 13 underglow LEDs, assembled and tested in New Zealand before it ever leaves us.` },
+      { kind: 'facts', rows: [['Order', o.number], ['Build', o.build], ...(o.quantity > 1 ? [['Quantity', String(o.quantity)] as [string, string]] : []), ['Subtotal', o.subtotal], ['Shipping', o.shipping]], total: ['Total paid', o.total] },
+      { kind: 'h2', text: 'What happens next' },
+      { kind: 'steps', items: pre
+        ? [
+            ['We build it', 'Your Dialect goes into the next build. We assemble it, test every key, dial and light, and record its serial number against your order.'],
+            ['We ship it', `Estimated dispatch: <strong style="color:${C.ink};">${esc(pre.window)}</strong>, by ${STORE.carrier}. If that changes we email you, and you can cancel for a full refund.`],
+            ['You plug it in', 'It works as a standard USB keyboard with nothing installed. The quick start takes about a minute.'],
+          ]
+        : [
+            ['We build it', 'We assemble your Dialect, test every key, dial and light, and record its serial number against your order.'],
+            ['We ship it', `Dispatched within ${STORE.dispatch} by ${STORE.carrier}. You get the tracking number by email the moment it leaves.`],
+            ['You plug it in', 'It works as a standard USB keyboard with nothing installed. The quick start takes about a minute.'],
+          ] },
+      { kind: 'facts', rows: [['Shipping to', o.shipTo]] },
+      { kind: 'button', label: 'Get set up before it lands', url: page('support'), alt: { label: `Browse ${STORE.packs} packs`, url: page('packs') } },
+      { kind: 'note', html: `Stripe emails your payment receipt separately, and your card statement shows <strong style="color:${C.ink};">TAPTILE</strong>. ${pre ? 'Pre-orders can be cancelled for a full refund any time before dispatch.' : `Changed your mind? You have ${STORE.changeOfMind} after it arrives.`} See ${a(page('returns'), 'returns and warranty')}.` },
       { kind: 'signoff' },
     ],
     footer: { kind: 'order' },
   });
 }
 
-export function orderShippedTemplate(): Email {
+export interface Shipment { number: string; name?: string; buildKey?: string; tracking: string; trackingUrl: string }
+
+export function orderShipped(s: Shipment): Email {
   return render({
-    subject: 'Your Taptile is on its way',
-    preheader: 'Order {{{ORDER_NUMBER}}} just left us.',
+    subject: 'Your Dialect is on its way',
+    preheader: `Order ${s.number} just left us. NZ Post tracked, usually 1–3 working days to your door.`,
     label: 'Shipped',
-    heading: "It's on its way.",
+    heading: 'Your Dialect',
+    accent: 'is on its way.',
+    hero: { src: img('hero-box.jpg'), alt: 'The Dialect in its box', height: 450 },
     blocks: [
-      { kind: 'p', html: "Your Taptile (order {{{ORDER_NUMBER}}}) just left us. Tracking can take a few hours to wake up, so don't worry if it's quiet at first." },
-      { kind: 'facts', rows: [['Carrier', '{{{CARRIER}}}'], ['Tracking', '{{{TRACKING_NUMBER}}}']] },
-      { kind: 'button', label: 'Track it', url: '{{{TRACKING_URL}}}' },
-      { kind: 'note', html: 'We\'d love to see it on your desk when it lands &mdash; tag us on Instagram <a href="https://www.instagram.com/trytaptile/" style="color:#b4b4ba;text-decoration:underline;">@trytaptile</a>.' },
+      { kind: 'lead', html: `${hi(s.name)}it's tested, boxed and with NZ Post. Delivery usually takes 1 to 3 working days, a little longer for rural addresses.` },
+      { kind: 'facts', rows: [['Order', s.number], ['Carrier', STORE.carrier], ['Tracking', s.tracking]] },
+      { kind: 'button', label: 'Track your parcel', url: s.trackingUrl },
+      { kind: 'h2', text: 'While you wait' },
+      { kind: 'steps', items: [
+        ['Pick your presets', `Open ${a(STORE.app, 'Taptile for Business')} in your browser and choose from ${STORE.packs} preset packs for the apps you use.`],
+        ['Plan your layout', `Nine keys go a long way: layers, tap-and-hold and macros. The ${a(page('support'), 'support page')} shows how.`],
+      ] },
+      { kind: 'note', html: "Tracking can take a few hours to wake up. If it hasn't moved for 3 working days, reply to this email and we chase NZ Post for you." },
       { kind: 'signoff' },
     ],
     footer: { kind: 'order' },
   });
 }
+
+export function orderDelivered(o: { number: string; name?: string }): Email {
+  return render({
+    subject: "Welcome to Dialect. Here's your first minute.",
+    preheader: 'Plug it in, it just works. Then make it yours.',
+    label: 'Getting started',
+    heading: 'Welcome',
+    accent: 'to Dialect.',
+    hero: { src: img('hero-unbox.jpg'), alt: 'Everything in the Dialect box', height: 515 },
+    blocks: [
+      { kind: 'lead', html: `${hi(o.name)}your Dialect should be on your desk by now. Here is the one-minute version.` },
+      { kind: 'steps', items: [
+        ['Plug it in', 'USB-C straight into your computer, not a hub. The underglow comes on in white.'],
+        ['It just works', 'Mac, Windows or Linux. It is a standard USB keyboard, so there is nothing to install.'],
+        ['Make it yours', `Load a preset pack in ${a(STORE.app, 'Taptile for Business')}, or remap every key and dial in Vial. Your layout is saved on the Dialect itself, so it works the same on any computer.`],
+      ] },
+      { kind: 'features', items: [
+        ['Swap the switches', 'Hot-swap, MX-compatible sockets. Pull a switch, press a new one in. No soldering.'],
+        ['Use layers', 'Set a key to switch layers and every key and both dials take on new jobs.'],
+      ] },
+      { kind: 'button', label: 'Open Taptile for Business', url: STORE.app, alt: { label: 'Quick start', url: page('support') } },
+      { kind: 'note', html: `You have ${STORE.changeOfMind} to change your mind and a ${STORE.warranty} warranty on top of your Consumer Guarantees Act rights. Love it? Tag us ${a('https://www.instagram.com/trytaptile/', '@trytaptile')}.` },
+      { kind: 'signoff' },
+    ],
+    footer: { kind: 'order' },
+  });
+}
+
+export function preorderUpdate(o: { number: string; name?: string; oldWindow: string; newWindow: string; reason: string }): Email {
+  return render({
+    subject: `An update on your Dialect pre-order (${o.number})`,
+    preheader: `New estimated dispatch: ${o.newWindow}. Prefer not to wait? Full refund, no conditions.`,
+    label: 'Pre-order update',
+    heading: 'A quick update',
+    accent: 'on your pre-order.',
+    blocks: [
+      { kind: 'lead', html: `${hi(o.name)}${esc(o.reason)}` },
+      { kind: 'facts', rows: [['Order', o.number], ['Was', o.oldWindow], ['Now', o.newWindow]] },
+      { kind: 'p', html: "You don't need to do anything to keep your place. If you'd rather not wait, reply with <strong style=\"color:#0B0B0C;\">cancel</strong> and we refund you in full, no conditions. You can do that any time before it's dispatched." },
+      { kind: 'p', html: "Sorry for the wait. We'd rather ship it late than ship it wrong." },
+      { kind: 'signoff' },
+    ],
+    footer: { kind: 'order' },
+  });
+}
+
+export function returnStarted(r: { number: string; name?: string; reason: 'change-of-mind' | 'faulty'; returnAddress: string; labelUrl?: string }): Email {
+  const faulty = r.reason === 'faulty';
+  return render({
+    subject: faulty ? `We're on it: your Dialect return (${r.number})` : `Your return is set up (${r.number})`,
+    preheader: faulty ? 'We pay the postage both ways. Here is how to send it.' : 'Here is where to send it, and when your refund lands.',
+    label: 'Return',
+    heading: faulty ? "Sorry about that." : 'No problem.',
+    accent: faulty ? "We'll make it right." : "Here's how it works.",
+    blocks: [
+      { kind: 'lead', html: faulty
+        ? `${hi(r.name)}thanks for telling us. Send it back and we will repair it, replace it or refund you, and we pay the postage both ways.`
+        : `${hi(r.name)}your change-of-mind return is approved. Send it back unused, in its box with everything that came with it.` },
+      { kind: 'facts', rows: [['Order', r.number], ['Send it to', r.returnAddress], ['Postage', faulty ? 'Paid by us' : 'Paid by you, tracked recommended']] },
+      ...(r.labelUrl ? [{ kind: 'button' as const, label: 'Get your prepaid label', url: r.labelUrl }] : []),
+      { kind: 'h2', text: 'What happens next' },
+      { kind: 'steps', items: faulty
+        ? [
+            ['Pack it up', 'Use the original box if you still have it. Include the cable.'],
+            ['We check it', 'Within 1 working day of it arriving we tell you whether we repair it, replace it or refund you.'],
+            ['Sorted', 'Refunds start within 2 working days of agreeing one, and the money is back within 10 working days.'],
+          ]
+        : [
+            ['Pack it up', 'Unused, in its box, with everything that came with it.'],
+            ['We check it', 'We start your refund within 2 working days of checking the returned unit.'],
+            ['Refunded', `The price of the Dialect is back on your card within 10 working days. The original ${STORE.shipping} shipping is not refunded.`],
+          ] },
+      { kind: 'note', html: `Full details are on our ${a(page('returns'), 'returns and warranty page')}. These sit on top of your rights under the Consumer Guarantees Act.` },
+      { kind: 'signoff' },
+    ],
+    footer: { kind: 'order' },
+  });
+}
+
+export function refundIssued(r: { number: string; name?: string; amount: string }): Email {
+  return render({
+    subject: `Your refund of ${r.amount} is on its way (${r.number})`,
+    preheader: 'It is back on your card within 10 working days.',
+    label: 'Refund',
+    heading: 'Refund sent.',
+    accent: 'Thanks for trying Dialect.',
+    blocks: [
+      { kind: 'lead', html: `${hi(r.name)}we've refunded ${strong(r.amount)} to the card you paid with. Banks take a few days to show it, and it is back with you within 10 working days.` },
+      { kind: 'facts', rows: [['Order', r.number], ['Refunded', r.amount]] },
+      { kind: 'p', html: "If something about Dialect didn't work for you, we'd honestly love to know. Hit reply, even if it's one line." },
+      { kind: 'signoff' },
+    ],
+    footer: { kind: 'order' },
+  });
+}
+
+/* ------------------------------------------------------- previews & tests -- */
+export const SAMPLE_ORDER: Order = {
+  number: 'TT-1042',
+  email: 'alex@example.com',
+  name: 'Alex Morgan',
+  build: 'Black case · black keys · brown switches',
+  buildKey: 'bbbb',
+  quantity: 1,
+  subtotal: STORE.price,
+  shipping: STORE.shipping,
+  total: 'NZ$109.89',
+  shipTo: '12 Example Street, Palmerston North 4410',
+};
