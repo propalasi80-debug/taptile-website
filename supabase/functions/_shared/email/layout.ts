@@ -38,7 +38,25 @@ export const BRAND = {
 export function page(name: 'support' | 'shipping' | 'returns' | 'packs' | 'contact' | 'terms' | 'privacy' | 'source' | 'home', extra = ''): string {
   return name === 'home' ? BRAND.store : `${BRAND.store}#go-${name}${extra}`;
 }
-export const img = (file: string) => `${BRAND.assets}/${file}`;
+/**
+ * Every image an email uses. Renders WILL change: to swap one, replace the file in
+ * public/email/ under the same name and bump IMG_VERSION. Because images are loaded
+ * from the site, emails already sitting in inboxes update too (Gmail caches by URL,
+ * which is what the version bump busts). Keep new renders 1200px wide at the same
+ * aspect ratio, since Outlook uses the fixed height attribute.
+ */
+export const IMG_VERSION = '1';
+export const IMAGES = {
+  logo: 'logo.png',
+  heroDialect: 'hero-dialect.jpg',  // tilted white Dialect over the PCB, waitlist + default
+  heroBlack: 'hero-black.jpg',      // top-down black build, order confirmed (black case)
+  heroWhite: 'hero-white.jpg',      // top-down white build, order confirmed (white case)
+  heroFront: 'hero-front.jpg',      // front view, spare
+  heroBox: 'hero-box.jpg',          // open box + welcome card, shipped
+  heroUnbox: 'hero-unbox.jpg',      // exploded packaging, getting started
+  heroLaunch: 'hero-launch.jpg',    // the store's share image, orders open
+} as const;
+export const img = (file: string) => `${BRAND.assets}/${file}?v=${IMG_VERSION}`;
 
 export interface Email {
   subject: string;
@@ -313,7 +331,7 @@ ${table(
   // header: the site's cloudy grey gradient, logo + wordmark, kicker on the right
   `<tr><td class="tt-pad" bgcolor="${C.head}" style="background-color:${C.head};background-image:linear-gradient(180deg,${C.head} 0%,${C.headEnd} 100%);padding:26px ${P}px 22px ${P}px;">${table(
     `<tr><td valign="middle">${table(
-      `<tr><td valign="middle" style="padding-right:10px;"><a href="${BRAND.store}" target="_blank"><img src="${img('logo.png')}" alt="" width="30" height="30" border="0" style="display:block;width:30px;height:30px;"></a></td>` +
+      `<tr><td valign="middle" style="padding-right:10px;"><a href="${BRAND.store}" target="_blank"><img src="${img(IMAGES.logo)}" alt="" width="30" height="30" border="0" style="display:block;width:30px;height:30px;"></a></td>` +
         td(`font-family:${SANS};font-size:22px;line-height:26px;font-weight:800;letter-spacing:-1.1px;color:${C.ink};`, `<a href="${BRAND.store}" target="_blank" style="color:${C.ink};text-decoration:none;">Taptile</a>`, 'valign="middle"') + `</tr>`,
     )}</td>` +
       td(`font-family:${SANS};font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:${C.sub};`, esc(m.label), 'valign="middle" align="right"') + `</tr>`,

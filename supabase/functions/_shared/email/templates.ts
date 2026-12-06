@@ -18,7 +18,7 @@
  * assembled in New Zealand'. No price or date that Jenil has not confirmed:
  * anything unconfirmed is a variable filled at send time.
  */
-import { BRAND, C, a, esc, img, page, render, strong, type Email, type Message } from './layout.ts';
+import { BRAND, C, IMAGES, a, esc, img, page, render, strong, type Email, type Message } from './layout.ts';
 
 /* ------------------------------------------------------------- account -- */
 export interface AuthUser {
@@ -296,9 +296,9 @@ const SPEC: [string, string][] = [
 /** Which hero render to show for a build: the store's build key starts with the case colour. */
 export function heroFor(buildKey?: string): { src: string; alt: string; height: number } {
   const c = (buildKey ?? '').charAt(0);
-  if (c === 'w') return { src: img('hero-white.jpg'), alt: 'Taptile Dialect, white', height: 360 };
-  if (c === 'b') return { src: img('hero-black.jpg'), alt: 'Taptile Dialect, black', height: 360 };
-  return { src: img('hero-dialect.jpg'), alt: 'Taptile Dialect', height: 360 };
+  if (c === 'w') return { src: img(IMAGES.heroWhite), alt: 'Taptile Dialect, white', height: 360 };
+  if (c === 'b') return { src: img(IMAGES.heroBlack), alt: 'Taptile Dialect, black', height: 360 };
+  return { src: img(IMAGES.heroDialect), alt: 'Taptile Dialect', height: 360 };
 }
 
 /* ------------------------------------------------------------- waitlist -- */
@@ -310,7 +310,7 @@ export function waitlistWelcome(interest: string, leaveUrl: string): Email {
     label: 'Waitlist',
     heading: "You're in.",
     accent: 'First to know.',
-    hero: { src: img('hero-dialect.jpg'), alt: 'Taptile Dialect', height: 360 },
+    hero: { src: img(IMAGES.heroDialect), alt: 'Taptile Dialect', height: 360 },
     blocks: [
       { kind: 'lead', html: `Thanks for joining. When the ${esc(board)} opens for orders, you hear about it <strong style="color:${C.ink};font-weight:600;">before anyone else</strong>, so you get first pick of the batch.` },
       { kind: 'p', html: 'Dialect is nine keys and two dials that sit beside your mouse and take over the clicks you make a hundred times a day. Less hunting through menus. More time on the actual work.' },
@@ -337,7 +337,7 @@ export function launchTemplate(): Email {
     label: 'Orders open',
     heading: 'One hand.',
     accent: 'Your whole workflow.',
-    hero: { src: img('hero-launch.jpg'), alt: 'Taptile Dialect: nine keys and two dials', height: 315 },
+    hero: { src: img(IMAGES.heroLaunch), alt: 'Taptile Dialect: nine keys and two dials', height: 315 },
     blocks: [
       { kind: 'lead', html: "When you joined the waitlist we promised you'd hear first. This is that email. The first batch of the Taptile Dialect is open, and you get first go before we post it anywhere else." },
       { kind: 'features', items: SPEC },
@@ -427,7 +427,7 @@ export function orderShipped(s: Shipment): Email {
     label: 'Shipped',
     heading: 'Your Dialect',
     accent: 'is on its way.',
-    hero: { src: img('hero-box.jpg'), alt: 'The Dialect in its box', height: 450 },
+    hero: { src: img(IMAGES.heroBox), alt: 'The Dialect in its box', height: 450 },
     blocks: [
       { kind: 'lead', html: `${hi(s.name)}it's tested, boxed and with NZ Post. Delivery usually takes 1 to 3 working days, a little longer for rural addresses.` },
       { kind: 'facts', rows: [['Order', s.number], ['Carrier', STORE.carrier], ['Tracking', s.tracking]] },
@@ -451,7 +451,7 @@ export function orderDelivered(o: { number: string; name?: string }): Email {
     label: 'Getting started',
     heading: 'Welcome',
     accent: 'to Dialect.',
-    hero: { src: img('hero-unbox.jpg'), alt: 'Everything in the Dialect box', height: 515 },
+    hero: { src: img(IMAGES.heroUnbox), alt: 'Everything in the Dialect box', height: 515 },
     blocks: [
       { kind: 'lead', html: `${hi(o.name)}your Dialect should be on your desk by now. Here is the one-minute version.` },
       { kind: 'steps', items: [
