@@ -27,7 +27,7 @@ FOOTER = f'''<footer class="ft">
       <div><b>Support</b><a href="support.html">Quick start</a><a href="contact.html">Contact</a><a href="shipping.html">Shipping</a><a href="returns.html">Returns and warranty</a></div>
     </nav>
     <div class="fbot"><span>{ORIGIN} © 2026 Taptile</span><span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></span></div>
-    <p class="flegal">Product images on this site are 3D renders of the Dialect until photos of finished units replace them. {GST} App and product names are trademarks of their owners; Taptile is not affiliated with or endorsed by them.</p>
+    <p class="flegal">Product images on this site are 3D renders of the Dialect until photos of finished units replace them. {GST} All product names are trademarks of their respective owners. Taptile isn't affiliated with or endorsed by them.</p>
   </div>
 </footer>'''
 NAVCTA = '<div class="act"><a class="navcta" data-buy data-soon="Join the waitlist" data-preorder="Pre-order" data-instock="Buy" href="#waitlist">Join the waitlist</a></div>'
@@ -67,7 +67,7 @@ s = sub(s, '<a class="bk" href="packs.html">Get Dialect, $99.99</a><a class="sl-
         '<a class="bk" data-buy data-waitlist="#waitlist" data-soon="Join the waitlist" data-preorder="Pre-order Dialect, NZ$99.99" data-instock="Get Dialect, NZ$99.99" href="#waitlist">Join the waitlist</a><a class="sl-ghost" href="packs.html#p10">Kitting out a team? ›</a></div>\n    <p class="rnote">Images are 3D renders of the Dialect. Photos of finished units replace them at launch.</p>')
 # third-party logos -> names only
 names = ['Premiere Pro','After Effects','Photoshop','Illustrator','Figma','Blender','Lightroom','Slack','Notion','Spotify','Obsidian','GitHub']
-s = sub(s, r'<div class="a4i">.*?</div>', '<p class="a4names">' + ' <span aria-hidden="true">·</span> '.join(names) + '</p>\n      <p class="tmline">Product names are trademarks of their owners. Taptile is not affiliated with or endorsed by them.</p>', regex=True)
+s = sub(s, r'<div class="a4i">.*?</div>', '<p class="a4names">' + ' <span aria-hidden="true">·</span> '.join(names) + '</p>\n      <p class="tmline">All product names are trademarks of their respective owners. Taptile isn\'t affiliated with or endorsed by them. Taptile isn\'t endorsed by, sponsored by or affiliated with Dynalist Inc., the makers of Obsidian.</p>', regex=True)
 s = sub(s, '<a class="a4l" href="#">See all 122 packs ›</a>', '<a class="a4l" href="support.html#software">How presets work ›</a>')
 closing = f'''
 <section class="fin2" id="waitlist" aria-labelledby="fin-h">

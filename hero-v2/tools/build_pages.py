@@ -90,6 +90,15 @@ page('terms', 'Terms', 'Terms.', 'What you agree to when you use this site or bu
 
 <h2>9. Our name and designs</h2>
 <p>The Taptile name, this site's content and the Dialect's designs belong to Taptile. App and product names mentioned on this site are trademarks of their owners, and Taptile is not affiliated with or endorsed by them.</p>
+<h3 id="trademarks">Trademarks</h3>
+<p>All product names are trademarks of their respective owners. Taptile isn't affiliated with or endorsed by them.</p>
+<ul>
+<li>Kdenlive's playhead logo is a registered trademark of KDE e.V. It is used, with permission, to indicate the compatibility of the product with the software, but doesn't imply any endorsement by KDE e.V. or the Kdenlive project.</li>
+<li>REAPER is a registered trademark of Cockos Incorporated, used with permission.</li>
+<li>Inkscape is a trademark of Software Freedom Conservancy. The Inkscape logo artwork is licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC&nbsp;BY-SA&nbsp;3.0</a>; artwork by <span class="fill">[FILL IN: Inkscape logo artwork author, as Inkscape's attribution asks]</span>.</li>
+<li>LibreOffice is a trademark of The Document Foundation.</li>
+<li>The GIMP logo, Wilber, is by the GIMP team and is used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC&nbsp;BY-SA&nbsp;4.0</a>.</li>
+</ul>
 
 <h2>10. Buying from a business run by under-18s</h2>
 <p>Both founders are under 18. Under Part 2, subpart 6 of the Contract and Commercial Law Act 2017, a contract generally cannot be enforced against someone under 18 unless a court or the Disputes Tribunal finds it fair and reasonable. That is why an adult is the seller named in section 1, so your order, refund and warranty are fully enforceable. We tell you this plainly because you are entitled to know who you are buying from.</p>

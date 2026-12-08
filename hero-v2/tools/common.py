@@ -25,7 +25,7 @@ FOOTER = f'''<footer class="ft">
       <div><b>Support</b><a href="support.html">Quick start</a><a href="contact.html">Contact</a><a href="shipping.html">Shipping</a><a href="returns.html">Returns and warranty</a></div>
     </div>
     <div class="fbot"><span>{ORIGIN} © 2026 Taptile</span><span><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></span></div>
-    <p class="flegal">Product images on this site are 3D renders of the Dialect until photos of finished units replace them. {GST} App and product names are trademarks of their owners; Taptile is not affiliated with or endorsed by them.</p>
+    <p class="flegal">Product images on this site are 3D renders of the Dialect until photos of finished units replace them. {GST} All product names are trademarks of their respective owners. Taptile isn't affiliated with or endorsed by them.</p>
   </div>
 </footer>'''
 NAVCTA = '<div class="act"><a class="navcta" data-buy data-soon="Join the waitlist" data-preorder="Pre-order" data-instock="Buy" href="#waitlist">Join the waitlist</a></div>'
