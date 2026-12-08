@@ -24,6 +24,7 @@
 .tt .cs-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
 .tt .cs-foot a { color: #6e6e73; text-decoration: none; }
 .tt .cs-foot a:hover { color: #1d1d1f; }
+.tt .cs-foot .cs-tm { flex-basis: 100%; margin: 0; font-size: 12px; font-weight: 400; }
 @media (max-width: 520px) {
   .tt .cs-form .wl-row { border-radius: 26px; flex-direction: column; }
   .tt .cs-form .wl-row .btn { width: 100%; }

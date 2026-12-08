@@ -59,6 +59,9 @@ export default function ComingSoon() {
           <Link to="/terms">Terms</Link>
           <a href="mailto:taptile.admin@gmail.com">taptile.admin@gmail.com</a>
         </nav>
+        <p className="cs-tm">
+          {"All product names are trademarks of their respective owners. Taptile isn't affiliated with or endorsed by them."}
+        </p>
       </footer>
     </>
   );

@@ -118,6 +118,9 @@ export function Footer() {
           <span>Designed in New Zealand · Final assembly in New Zealand</span>
           <span>© {new Date().getFullYear()} Taptile</span>
         </div>
+        <p className="foot-tm">
+          {"All product names are trademarks of their respective owners. Taptile isn't affiliated with or endorsed by them."}
+        </p>
       </div>
     </footer>
   );
