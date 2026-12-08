@@ -816,7 +816,7 @@
   }catch(e){}
   try{
   // app studio: tabs, auto-advance, angled window that straightens a little as you scroll
-  const shots=[['keys_office','Office layout: Copy, Paste and Mute on the keys.',0],['keys_editing','Editing layout: Razor on key 1, the timeline on a dial.',0],['keys_streaming','Streaming layout: Go live, Mixer, Master volume.',0],['macros','One key runs a whole routine: open Teams, wait, mute, camera off.',1],['packs','Add a preset pack and the keys are set for that app.',2],['glow_blue','Pick the underglow colour. It changes on the pad as you click.',3]];
+  const shots=[['keys_office','Office layout: Copy, Paste and Mute on the keys.',0],['keys_editing','Editing layout: Razor on key 1, the timeline on a dial.',0],['keys_streaming','Streaming layout: Go live, Mixer, Master volume.',0],['macros','One key runs a whole routine: open Teams, wait, mute, camera off.',1],['glow_blue','Pick the underglow colour. It changes on the pad as you click.',3]];
   const winin=document.getElementById('winin'),stnote=document.getElementById('stnote'),tabs=[...document.querySelectorAll('#sttabs button')],win=document.getElementById('win'),studio=document.querySelector('.studio');
   shots.forEach(x=>{const i=new Image();i.src=`tfb/${x[0]}.webp`});
   let si=0,sHold=false,sTimer;
